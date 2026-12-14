@@ -1,0 +1,74 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#063f40"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="按啦！"><link rel="apple-touch-icon" href="./icon180.png"><link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./icon192.png"><title>按啦！</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#dae9e5;color:#111;font:bold 21px/1.45 "PingFang TC","Microsoft JhengHei",sans-serif}main{margin:auto;max-width:520px;background:#fbfaf6;min-height:100dvh;padding: max(14px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:var(--g,13px);font-size:var(--f,22px)}button,input,select{font:inherit;color:inherit;border:none;border-radius:20px;min-width:0}button{background:#e2efe9;display:flex;align-items:center;justify-content:center;gap:.36em;cursor:pointer;min-height:var(--h,64px);padding:10px;line-height:1.24;font-weight:800;overflow-wrap:anywhere}button:active{transform:scale(.97);filter:brightness(.92)}button:focus-visible{outline:5px solid #335aff}svg{width:1.5em;height:1.5em;flex:none}header,.row{display:flex;align-items:center;justify-content:space-between;gap:var(--g)}header{color:#063f40;font-size:1.6em;font-weight:900}header span{display:flex;align-items:center;letter-spacing:-1px}header button{background:none;font-size:.55em;padding:4px;color:#222;min-height:54px}.deck{flex:1;display:grid;gap:var(--g);grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1.25fr 1.7fr repeat(3,1fr)}.deck>*{grid-column:span 2;font-size:clamp(24px,1.6em,44px)}.deck .pair{grid-column:span 1;flex-direction:column;font-size:clamp(21px,min(6vw,1.25em),32px);gap:.5em;padding-inline:3px}.pair svg{width:3.35em;height:3.35em}.phone{background:#d5f3d6}.phone svg{color:green}.deck .phone{font-size:1.87em}.line{background:#dcf6cd}.yt{background:#ffdfdf}.outline{background:white;color:#063f40;border:4px solid}.gold{background:#ffbf31}.blue{background:#c7eaff;color:#072c59}.deck .blue{font-size:1.32em}.solid{background:#075a53;color:white}.row>*{flex:1}h1,h2,p{margin:0}h1{font-size:1.47em;color:#073f40}h2{font-size:1.13em}small{font-size:.8em;color:#435556;font-weight:500}section{background:white;border:2px solid #d4e3dc;padding:15px;border-radius:20px;display:grid;gap:12px}input,select{display:block;width:100%;padding:10px;background:white;border:2px solid #789692;border-radius:12px}input[type=range]{accent-color:#076958;min-height:50px}input[type=checkbox]{display:inline;width:26px;height:26px;vertical-align:middle;accent-color:#075a53}.big{text-align:center;display:grid;justify-items:center;align-content:center;gap:20px;flex:1}.big svg{width:5em;height:5em;color:#076958}#note{position:fixed;bottom:5%;left:50%;transform:translateX(-50%);background:#003e39;color:white;border-radius:18px;padding:16px;width:max-content;max-width:90%;pointer-events:none}#note:empty{display:none}.back{align-self:flex-start;background:none;color:#075a53;padding:0}form{display:grid;gap:15px}a{color:#075a53}.listen{animation:pulse 1s infinite alternate}@keyframes pulse{to{transform:scale(1.1)}}@media(max-width:365px),(max-height:660px){main{padding:10px}header{font-size:1.35em}.deck .phone{font-size:1.5em}.deck .blue{font-size:1.1em}.deck button{padding:6px}.pair svg{height:2.6em}}
+</style>
+<main id="app"></main><div role=status id="note"></div>
+<script>
+const $=id=>document.getElementById(id),app=$('app'),paths={
+hand:'M9 12V4a2 2 0 0 1 4 0v7-2a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v5q0 6-6 6h-3q-3 0-5-3l-4-5q-1-3 2-3l4 3 M3 3l2 2M1 8h3M17 4l2-2',
+phone:'M5 3L3 5C2 12 12 22 19 21L22 18L16 14L13 16L8 11L10 8Z',
+mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0Z M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8',
+reset:'M9 4L3 10l6 6M4 10h11a5 5 0 0 1 0 10h-3',
+help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1M12 17v.1',
+sound:'M2 9h4l5-5v16l-5-5H2ZM15 8q4 4 0 8M18 4q8 8 0 16',
+wifi:'M2 8Q12 0 22 8M5 12q7-6 14 0M8 16q4-4 8 0M12 20v.1',
+light:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1',
+find:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M16 16l6 6',
+text:'M2 19L9 4l7 15M5 14h8M17 10h5M19.5 10v9',ok:'M3 12l6 6L21 5',web:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20q9-10 0-20'}
+function icon(k){if(k=='line')return '<svg viewBox="0 0 80 80"><rect width="80" height="80" rx="19" fill="#06b936"/><path fill="white" d="M40 12C0 12 0 55 36 58L34 67Q73 49 70 33Q68 13 40 12"/><text x="40" y="43" text-anchor="middle" font-size="19" font-family="Arial" fill="#06aa36">LINE</text></svg>';if(k=='yt')return '<svg viewBox="0 0 80 80"><rect y="12" width="80" height="56" rx="15" fill="red"/><path fill="white" d="M32 27L55 40L32 53Z"/></svg>';return '<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="'+(['hand','phone'].includes(k)?'currentColor':'none')+'"><path d="'+paths[k]+'"/></svg>'}
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),defaults={name:'',tel:'',size:22,gap:13,height:64,voice:false,volume:55,light:100,slots:['line','yt'],label:'',url:'',symbol:'web'};
+let c={...defaults},base={...defaults},rec,timer,audio;
+try{let d=JSON.parse(localStorage.anla||'null');if(d){c=d.c;base=d.base}}catch{}
+function save(){try{localStorage.anla=JSON.stringify({c,base});return true}catch{return false}}
+function say(s,force=false){if((force||c.voice)&&window.speechSynthesis){speechSynthesis.cancel();let m=new SpeechSynthesisUtterance(s);m.lang='zh-TW';m.rate=.85;m.volume=c.volume/100;speechSynthesis.speak(m)}}
+function flash(s){$('note').textContent=s;say(s);clearTimeout(timer);timer=setTimeout(()=>$('note').textContent='',2500)}
+const btn=(id,label,k='',cls='')=>'<button type="button" data-id="'+id+'" class="'+cls+'">'+(k?icon(k):'')+label+'</button>';
+function applyStyle(){app.style.cssText='--f:'+c.size+'px;--g:'+c.gap+'px;--h:'+c.height+'px;filter:brightness('+c.light+'%)'}
+function page(title,html){if(rec){rec.onend=rec.onerror=rec.onresult=null;rec.abort();rec=null}window.speechSynthesis?.cancel();$('note').textContent='';applyStyle();app.innerHTML=(title?btn('home','‹ 回首頁','','back')+'<h1>'+title+'</h1>':'')+html;window.scrollTo(0,0);if(title)say(title)}
+function shortcut(id,cls=''){return btn(id,id=='line'?'傳 LINE':id=='yt'?'看 YouTube':esc(c.label),id=='custom'?c.symbol:id,cls+' '+id)}
+const callBtn=()=>btn('call','打給'+esc(c.name||'家人'),'phone','phone')
+function home(){page('','<header><span>'+icon('hand')+'按啦！</span>'+btn('settings','⚙ 家人設定')+'</header><div class="deck">'+callBtn()+c.slots.map(k=>shortcut(k,'pair')).join('')+btn('reset','恢復原樣','reset','outline')+btn('help','我要幫忙','help','gold')+btn('mic','說出想做的事','mic','blue')+'</div>')}
+function select(id,title,options,value){return '<label>'+title+'<select id="'+id+'">'+Object.entries(options).map(([k,v])=>'<option value="'+k+'" '+(k==value?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'}
+function settings(){
+let opts={line:'傳 LINE',yt:'看 YouTube',custom:'自訂連結'};
+page('家人設定','<small>資料只保存在這部裝置的目前瀏覽器。</small><form><section><h2>一鍵聯絡</h2><label>稱呼<input id="who" placeholder="例如 阿明" maxlength="8" value="'+esc(c.name)+'"></label><label>電話號碼<input id="tel" type="tel" placeholder="請輸入電話" value="'+esc(c.tel)+'"></label></section><section><h2>首頁捷徑</h2>'+select('left','左邊',opts,c.slots[0])+select('right','右邊',opts,c.slots[1])+'<div id="extra"><label>按鈕名稱<input id="label" maxlength="8" value="'+esc(c.label)+'"></label><label>App 或網站的 HTTPS 連結<input id="url" type="url" placeholder="https://" value="'+esc(c.url)+'"></label>'+select('symbol','圖示',{web:'地球',sound:'聲音',light:'太陽',find:'放大鏡'},c.symbol)+'</div></section><section><h2>閱讀和觸控</h2>'+select('size','文字大小',{20:'大',22:'特大',26:'超大'},c.size)+select('gap','按鈕間距',{10:'標準',13:'寬',19:'更寬'},c.gap)+select('height','最小點按高度',{60:'標準',76:'加大',90:'特大'},c.height)+'<label><input id="voice" type="checkbox" '+(c.voice?'checked':'')+'> 語音朗讀提示</label></section><section><h2>按啦！內的偏好</h2><label>提示音量<input id="volume" type="range" value="'+c.volume+'"></label><label>畫面亮度<input id="light" type="range" min="55" value="'+c.light+'"></label><small>不會改變手機系統設定。</small></section><p id="err" role="alert"></p><button class="solid">儲存為平常的設定</button>'+btn('home','取消')+'</form>');
+function toggle(){$('extra').hidden=![$('left').value,$('right').value].includes('custom')}
+$('left').onchange=$('right').onchange=toggle;toggle();
+app.querySelector('form').onsubmit=e=>{e.preventDefault();let val=k=>$(k).value.trim(),name=val('who'),tel=val('tel').replace(/[ ()-]/g,''),slots=[val('left'),val('right')],url=val('url'),label=val('label'),error=s=>$('err').textContent=s;
+if((name||tel)&&(!name||!/^\+?\d{6,15}$/.test(tel)))return error('請一起填寫稱呼和正確的電話號碼。');
+if(slots[0]==slots[1])return error('請選兩個不同的捷徑。');
+if(slots.includes('custom')&&(!label||!/^https:\/\/.+/i.test(url)))return error('請填寫自訂名稱與 HTTPS 連結。');
+c={name,tel,slots,label,url,symbol:val('symbol'),voice:$('voice').checked};for(let k of ['gap','size','height','volume','light'])c[k]=+val(k);base={...c};home();flash(save()?'已儲存平常的設定':'只能暫時保留設定')}}
+function help(){page('您的手機怎麼了？',btn('sound','沒有聲音','sound')+btn('light','畫面太暗','light')+btn('text','字太小','text')+btn('find','找不到功能','find')+btn('wifi','連不上 Wi-Fi','wifi')+btn('unknown','我不知道怎麼了','help','gold'))}
+function again(){return btn('read','再聽一次','sound','blue')}
+function guide(k,i){
+let [symbol,...steps]=({wifi:['wifi','打開手機的「設定」。','點「Wi-Fi」或「網際網路」，打開 Wi-Fi。','選擇熟悉的網路，依照提示輸入密碼。'],sound:['sound','播放一段影片。','按手機側面的音量加號。','看看聲音是否從藍牙耳機傳出。'],light:['light','打開手機的「設定」。','找到「顯示」或「螢幕顯示與亮度」。','把亮度滑桿往右移。'],text:['text','打開手機的「設定」。','找到「顯示」或「螢幕顯示與亮度」。','找到文字大小，將字調大。']})[k];
+page('第 '+(i+1)+' 步，共 3 步','<div class="big">'+icon(symbol)+'<h2>'+steps[i]+'</h2></div>'+again()+btn(i==2?'check':'step'+k+(i+1),i==2?'我做完了':'下一步','','solid')+(i?btn('step'+k+(i-1),'上一步'):'')+btn('unknown','請家人幫忙'));say(steps[i])}
+function tone(){try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);g.gain.value=c.volume*.002;o.start();o.stop(audio.currentTime+.65)}catch{flash('無法播放，請檢查手機音量')}}
+function adjust(k){let key=k=='sound'?'volume':k=='text'?'size':'light',title={sound:'提示音量',text:'文字大小',light:'畫面亮度'}[k];
+page(title,'<p>這裡只調整「按啦！」。其他 App 也有問題嗎？可以看下方的手機教學。</p><section><div class="big">'+icon(k)+'<h2 id="num">'+c[key]+(key=='size'?' 級':'%')+'</h2></div><div class="row">'+btn('less','－ 調小')+btn('more','＋ 調大','','solid')+'</div>'+(k=='sound'?btn('test','播放測試音','sound'):'')+'</section>'+btn('check','調好了','','solid')+btn('step'+k+'0','看手機設定教學')+btn('unknown','請家人幫忙'));
+window.change=d=>{let n=c[key];c[key]=Math.min(key=='size'?28:100,Math.max(key=='size'?20:key=='light'?55:0,n+d*(key=='size'?2:10)));applyStyle();save();$('num').textContent=c[key]+(key=='size'?' 級':'%');flash(n==c[key]?'已到極限':title+'已調'+(d>0?'大':'小'));if(k=='sound')tone()}}
+function voiceFail(msg){page('您可以再試一次','<p>'+msg+'</p>'+btn('mic','再說一次','mic','blue')+btn('find','用手點選','find')+btn('help','我要幫忙','help','gold'))}
+function intent(s){s=s.toLowerCase().replace(/\s/g,'');if(/恢復|復原|還原|按到什麼/.test(s))return 'reset';if(/沒聲音|沒有聲音|聲音|音量|聽不/.test(s))return 'sound';if(/亮|太暗/.test(s))return 'light';if(/字太小|字體|文字|放大/.test(s))return 'text';if(/wifi|網路|上網/.test(s))return 'wifi';if(/找不到/.test(s))return 'find';if(/幫忙|求助|怎麼了/.test(s))return 'help';if(/打給|打電話|聯絡/.test(s))return 'call';if(/youtube|影片|視頻/.test(s))return 'yt';if(/line|賴|訊息/.test(s))return 'line';if(c.label&&c.slots.includes('custom')&&s.includes(c.label.toLowerCase()))return 'custom'}
+function mic(){
+let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return voiceFail('這個瀏覽器沒有語音辨識，請改用按鈕。');
+page('','<div class="big listen">'+icon('mic')+'<h2>請說，我在聽</h2><p>例如「我要看影片」</p></div>'+btn('home','取消'));
+try{let r=rec=new R();r.lang='zh-TW';r.onresult=e=>{let s=e.results[0][0].transcript,id=intent(s);if(!id)return voiceFail('聽到「'+esc(s)+'」，請換個說法。');if(['call','line','yt','custom'].includes(id))page('您說的是…','<p>'+esc(s)+'</p>'+(id=='call'?callBtn():shortcut(id))+btn('mic','重新說一次'));else go(id)};
+r.onerror=e=>voiceFail(e.error=='not-allowed'?'請先允許使用麥克風，或改用按鈕。':'沒有聽清楚，請靠近手機再說一次。');r.onend=()=>{if(rec===r)voiceFail('沒有聽到指令。')};r.start()}catch{voiceFail('暫時無法使用麥克風。')}}
+function go(id){
+if(id.startsWith('step'))return guide(id.slice(4,-1),+id.slice(-1));
+if(['sound','light','text'].includes(id))return adjust(id);
+switch(id){
+case 'home':return home();case 'settings':return settings();case 'help':return help();case 'mic':return mic();case 'wifi':return guide('wifi',0);
+case 'call':if(!c.tel)return page('還沒設定聯絡人','<p>請家人先填寫稱呼和電話。</p>'+btn('settings','前往家人設定','','solid'));flash('正在開啟撥號畫面');location.href='tel:'+c.tel;break;
+case 'line':case 'yt':case 'custom':flash('正在開啟'+(id=='line'?' LINE':id=='yt'?' YouTube':c.label));location.href=id=='line'?'https://line.me/R/nv/chat':id=='yt'?'https://www.youtube.com/':c.url;break;
+case 'find':page('您想做什麼？',callBtn()+[...new Set([...c.slots,'line','yt'])].map(x=>shortcut(x)).join('')+btn('help','手機有問題','help','gold')+btn('mic','說出想做的事','mic','blue'));break;
+case 'unknown':page('請家人幫忙','<p>不知道哪裡出了問題也沒關係，按下方按鈕聯絡家人。</p>'+callBtn()+btn('help','回到求助中心'));break;
+case 'reset':page('要恢復原樣嗎？','<div class="big">'+icon('reset')+'<p>將「按啦！」的按鈕、文字、提示音量和亮度變回平常的樣子。手機裡的照片和訊息都會保留。</p></div>'+btn('yes','好，恢復原樣','','solid')+btn('home','先不要'));break;
+case 'yes':c={...base};home();flash(save()?'已恢復原樣':'已暫時恢復原樣');break;
+case 'check':page('問題解決了嗎？',btn('done','解決了','ok','solid')+btn('unknown','還沒，請家人幫忙','phone')+btn('help','看看其他問題'));break;
+case 'done':home();flash('太好了！已回到首頁');break;
+case 'more':case 'less':return window.change(id=='more'?1:-1);case 'test':tone();break;case 'read':say(app.querySelector('h2').textContent,true)
+}}
+let lastTap=0;app.onclick=e=>{let b=e.target.closest('button[data-id]');if(!b||Date.now()-lastTap<320)return;lastTap=Date.now();go(b.dataset.id)};home()
+</script></html>
