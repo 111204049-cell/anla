@@ -29,14 +29,7 @@ function shortcut(id,cls=''){return btn(id,id=='line'?'傳 LINE':id=='yt'?'看 Y
 const callBtn=()=>btn('call','打給'+esc(c.name||'家人'),'phone','phone')
 function home(){page('','<header><span>'+icon('hand')+'按啦！</span>'+btn('settings','⚙ 家人設定')+'</header><div class="deck">'+callBtn()+c.slots.map(k=>shortcut(k,'pair')).join('')+btn('reset','恢復原樣','reset','outline')+btn('help','我要幫忙','help','gold')+btn('mic','說出想做的事','mic','blue')+'</div>')}
 function select(id,title,options,value){return '<label>'+title+'<select id="'+id+'">'+Object.entries(options).map(([k,v])=>'<option value="'+k+'" '+(k==value?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'}
-const iosActions={sound:['按啦音量','設定音量','選擇媒體音量，設為家人習慣的值，例如 70%。測試前請先取下耳機。'],light:['按啦亮度','設定亮度','設定舒適的螢幕亮度，例如 80%。'],text:['按啦字級','設定文字大小','選擇適合的較大字級。只影響支援動態字級的 App。若找不到此動作，請改用下方手動教學。'],reset:['按啦還原','執行捷徑','先建好上面三個捷徑。加入三個「執行捷徑」動作，依序選按啦音量、按啦亮度、按啦字級。']};
-let enabled={};try{enabled=JSON.parse(localStorage.anlaIOS||'{}')||{}}catch{}
-function setupIOS(){
-return '<section class="system"><h2>iPhone 捷徑</h2><p>先在這支 iPhone 的「捷徑」App 建立下列捷徑，再回來測試。數值請直接在捷徑裡修改。</p><small>測試會執行同名捷徑。請先核對動作，只啟用已測試成功的項目。勾選後立即生效。</small>'+Object.entries(iosActions).map(([k,[n,a,t]])=>'<details><summary>'+n+' · <span id="state'+k+'">'+(enabled[k]?'已啟用':'未啟用')+'</span></summary><p>① 打開「捷徑」，按右上角 ＋。</p><p>② 搜尋並加入「'+a+'」。'+t+'</p><p>③ 命名為「'+n+'」，完成後回來測試。</p>'+btn('copy-'+k,'複製名稱')+btn('trial-'+k,'測試「'+n+'」','','blue')+'<label><input type="checkbox" data-ios="'+k+'" '+(enabled[k]?'checked':'')+'> 已測試成功，啟用</label></details>').join('')+'</section>'}
-app.onchange=e=>{const b=e.target,k=b.dataset.ios;if(!k||!iosActions[k])return;enabled[k]=b.checked;$('state'+k).textContent=b.checked?'已啟用':'未啟用';try{localStorage.anlaIOS=JSON.stringify(enabled);flash(b.checked?'已啟用'+iosActions[k][0]:'已關閉'+iosActions[k][0])}catch{flash('只在本次開啟時有效')}};
-function launchIOS(k){
-const name=iosActions[k][0];flash('正在呼叫「'+name+'」');
-location.href='shortcuts://run-shortcut?name='+encodeURIComponent(name)}
+const nativeControls=window.webkit?.messageHandlers?.device;
 function systemRows(){
 return [
 ['sound','手機音量','播放影片時按機身音量鍵可調整媒體聲音。要改鈴聲，請到「設定」裡的「聲音與觸覺」，拖曳「鈴聲和提示聲」滑桿。','按音量鍵，展開音量面板，調整媒體或鈴聲。也可以到「設定」搜尋「音量」。'],
@@ -45,7 +38,7 @@ return [
 ].map(([k,t,a,b])=>'<details><summary>'+icon(k)+t+'</summary><h3>iPhone</h3><p>'+a+'</p><h3>Android</h3><p>'+b+'</p></details>').join('')}
 function settings(){
 let opts={line:'傳 LINE',yt:'看 YouTube',custom:'自訂連結'};
-page('家人設定','<small>資料只保存在這部裝置的目前瀏覽器。</small><form><section><h2>一鍵聯絡</h2><label>稱呼<input id="who" placeholder="例如 阿明" maxlength="8" value="'+esc(c.name)+'"></label><label>電話號碼<input id="tel" type="tel" placeholder="請輸入電話" value="'+esc(c.tel)+'"></label></section><section><h2>首頁捷徑</h2>'+select('left','左邊',opts,c.slots[0])+select('right','右邊',opts,c.slots[1])+'<div id="extra"><label>按鈕名稱<input id="label" maxlength="8" value="'+esc(c.label)+'"></label><label>App 或網站的 HTTPS 連結<input id="url" type="url" placeholder="https://" value="'+esc(c.url)+'"></label>'+select('symbol','圖示',{web:'地球',sound:'聲音',light:'太陽',find:'放大鏡'},c.symbol)+'</div></section><section><h2>按啦！的文字和按鈕</h2>'+select('size','文字大小',{20:'大',22:'特大',24:'加大',26:'超大',28:'最大'},c.size)+select('gap','按鈕間距',{10:'標準',13:'寬',19:'更寬'},c.gap)+select('height','最小點按高度',{60:'標準',76:'加大',90:'特大'},c.height)+'<label><input id="voice" type="checkbox" '+(c.voice?'checked':'')+'> 語音朗讀提示</label></section><p id="err" role="alert"></p><button class="solid">儲存按啦！設定</button>'+btn('home','取消')+setupIOS()+'<section class="system"><h2>手機系統設定</h2><small>點選項目查看操作方式，再到手機「設定」調整。只有啟用「按啦還原」時，恢復原樣才會呼叫手機捷徑。</small>'+systemRows()+'</section></form>');
+page('家人設定','<small>資料只保存在這部裝置的目前瀏覽器。</small><form><section><h2>一鍵聯絡</h2><label>稱呼<input id="who" placeholder="例如 阿明" maxlength="8" value="'+esc(c.name)+'"></label><label>電話號碼<input id="tel" type="tel" placeholder="請輸入電話" value="'+esc(c.tel)+'"></label></section><section><h2>首頁捷徑</h2>'+select('left','左邊',opts,c.slots[0])+select('right','右邊',opts,c.slots[1])+'<div id="extra"><label>按鈕名稱<input id="label" maxlength="8" value="'+esc(c.label)+'"></label><label>App 或網站的 HTTPS 連結<input id="url" type="url" placeholder="https://" value="'+esc(c.url)+'"></label>'+select('symbol','圖示',{web:'地球',sound:'聲音',light:'太陽',find:'放大鏡'},c.symbol)+'</div></section><section><h2>按啦！的文字和按鈕</h2>'+select('size','文字大小',{20:'大',22:'特大',24:'加大',26:'超大',28:'最大'},c.size)+select('gap','按鈕間距',{10:'標準',13:'寬',19:'更寬'},c.gap)+select('height','最小點按高度',{60:'標準',76:'加大',90:'特大'},c.height)+'<label><input id="voice" type="checkbox" '+(c.voice?'checked':'')+'> 語音朗讀提示</label></section><p id="err" role="alert"></p><button class="solid">儲存按啦！設定</button>'+btn('home','取消')+'<section class="system"><h2>手機系統設定</h2>'+(nativeControls?btn('device','調整手機音量與亮度','sound','solid'):'')+'<small>點選項目查看操作方式，再到手機「設定」調整。</small>'+systemRows()+'</section></form>');
 function toggle(){$('extra').hidden=![$('left').value,$('right').value].includes('custom')}
 $('left').onchange=$('right').onchange=toggle;toggle();
 app.querySelector('form').onsubmit=e=>{e.preventDefault();let val=k=>$(k).value.trim(),name=val('who'),tel=val('tel').replace(/[ ()-]/g,''),slots=[val('left'),val('right')],url=val('url'),label=val('label'),error=s=>$('err').textContent=s;
@@ -76,7 +69,7 @@ app.addEventListener('click',e=>{
 },true);
 function tone(){try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);g.gain.value=c.volume*.002;o.start();o.stop(audio.currentTime+.65)}catch{flash('無法播放，請檢查手機音量')}}
 function textChoice(){
-page('想調整哪裡的字？',btn('localText','只調整「按啦！」','text','solid')+'<p>直接放大或縮小這裡的文字。</p>'+btn('systemText','調整整支手機','text','blue')+(enabled.text?'<p>將執行「按啦字級」。</p>'+btn('ios0','改看手動教學'):'<p>跟著圖示到手機設定調整。支援系統字級的 App 也會跟著變。</p>')+btn('help','回到求助中心'))
+page('想調整哪裡的字？',btn('localText','只調整「按啦！」','text','solid')+'<p>直接放大或縮小這裡的文字。</p>'+btn('systemText','調整整支手機','text','blue')+('<p>跟著圖示到手機設定調整。支援系統字級的 App 也會跟著變。</p>')+btn('help','回到求助中心'))
 }
 function phoneText(){
 page('您用哪一種手機？',btn('ios0','iPhone 蘋果手機','','solid')+btn('and0','Android 安卓手機','','blue')+'<p>三星、小米、OPPO 和 Pixel 請選 Android。</p>'+btn('text','上一步'))
@@ -94,24 +87,23 @@ function intent(s){s=s.toLowerCase().replace(/\s/g,'');if(/恢復|復原|還原|
 function mic(){
 let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return voiceFail('這個瀏覽器沒有語音辨識，請改用按鈕。');
 page('','<div class="big listen">'+icon('mic')+'<h2>請說，我在聽</h2><p>例如「我要看影片」</p></div>'+btn('home','取消'));
-try{let r=rec=new R();r.lang='zh-TW';r.onresult=e=>{if(rec!==r)return;let s=e.results[0][0].transcript,id=intent(s);if(!id)return voiceFail('聽到「'+esc(s)+'」，請換個說法。');if((id==='sound'||id==='light')&&enabled[id])return page('要調整手機嗎？',btn(id,id==='sound'?'調整媒體音量':'調整螢幕亮度',id,'solid')+btn('home','取消'));if(['call','line','yt','custom'].includes(id))page('您說的是…','<p>'+esc(s)+'</p>'+(id=='call'?callBtn():shortcut(id))+btn('mic','重新說一次'));else go(id)};
+try{let r=rec=new R();r.lang='zh-TW';r.onresult=e=>{if(rec!==r)return;let s=e.results[0][0].transcript,id=intent(s);if(!id)return voiceFail('聽到「'+esc(s)+'」，請換個說法。');if(['call','line','yt','custom'].includes(id))page('您說的是…','<p>'+esc(s)+'</p>'+(id=='call'?callBtn():shortcut(id))+btn('mic','重新說一次'));else go(id)};
 r.onerror=e=>rec===r&&voiceFail(e.error=='not-allowed'?'請先允許使用麥克風，或改用按鈕。':'沒有聽清楚，請靠近手機再說一次。');r.onend=()=>{if(rec===r)voiceFail('沒有聽到指令。')};r.start()}catch{voiceFail('暫時無法使用麥克風。')}}
 function go(id){
-if(id.startsWith('trial-'))return launchIOS(id.slice(6));
-if(id.startsWith('copy-')){let n=iosActions[id.slice(5)][0];return navigator.clipboard?.writeText(n).then(()=>flash('已複製'+n)).catch(()=>flash('請手動輸入'+n))||flash('請手動輸入'+n)}
-if(id==='systemText'&&enabled.text)return launchIOS('text');
-if((id==='sound'||id==='light')&&enabled[id])return launchIOS(id);
-
+if(id==='device'){nativeControls.postMessage('controls');return}
+if((id==='sound'||id==='light')&&nativeControls){nativeControls.postMessage(id);return}
+if(id==='sound'||id==='light')return page(id==='sound'?'沒有聲音':'畫面太暗',btn('step'+id+'0','調整手機，看教學',id,'solid')+btn('app-'+id,'只調整按啦！')+btn('unknown','請家人幫忙'));
+if(id==='app-sound'||id==='app-light')return adjust(id.slice(4));
 if(id.startsWith('step'))return guide(id.slice(4,-1),+id.slice(-1));
-if(id==='text')return textChoice();if(id==='localText')return adjust('text');if(id==='systemText')return phoneText();if(/^(ios|and)[012]$/.test(id))return tutor(id.slice(0,3),+id[3]);if(['sound','light'].includes(id))return adjust(id);
+if(id==='text')return textChoice();if(id==='localText')return adjust('text');if(id==='systemText')return phoneText();if(/^(ios|and)[012]$/.test(id))return tutor(id.slice(0,3),+id[3]);
 switch(id){
 case 'home':return home();case 'settings':return settings();case 'help':return help();case 'mic':return mic();case 'wifi':return guide('wifi',0);
 case 'call':if(!c.tel)return page('還沒設定聯絡人','<p>請家人先填寫稱呼和電話。</p>'+btn('settings','前往家人設定','','solid'));flash('正在開啟撥號畫面');location.href='tel:'+c.tel;break;
 case 'line':case 'yt':case 'custom':flash('正在開啟'+(id=='line'?' LINE':id=='yt'?' YouTube':c.label));location.href=id=='line'?'https://line.me/R/nv/chat':id=='yt'?'https://www.youtube.com/':c.url;break;
 case 'find':page('您想做什麼？',callBtn()+[...new Set([...c.slots,'line','yt'])].map(x=>shortcut(x)).join('')+btn('help','手機有問題','help','gold')+btn('mic','說出想做的事','mic','blue'));break;
 case 'unknown':page('請家人幫忙','<p>不知道哪裡出了問題也沒關係，按下方按鈕聯絡家人。</p>'+callBtn()+btn('help','回到求助中心'));break;
-case 'reset':page('要恢復原樣嗎？','<div class="big">'+icon('reset')+'<p>將「按啦！」的按鈕、文字、提示音量和亮度變回平常的樣子。'+(enabled.reset?'也會執行「按啦還原」，調整手機媒體音量、亮度與字級。':'只調整按啦！內的設定。')+'</p></div>'+btn('yes','好，恢復原樣','','solid')+btn('home','先不要'));break;
-case 'yes':c={...base};home();flash(save()?'已恢復原樣':'已暫時恢復原樣');if(enabled.reset)launchIOS('reset');break;
+case 'reset':page('要恢復原樣嗎？','<div class="big">'+icon('reset')+'<p>將「按啦！」的按鈕、文字、提示音量和亮度變回平常的樣子。'+(nativeControls?'也會套用已儲存的螢幕亮度，媒體音量請用滑桿調整。':'')+'</p></div>'+btn('yes','好，恢復原樣','','solid')+btn('home','先不要'));break;
+case 'yes':c={...base};home();flash(save()?'已恢復原樣':'已暫時恢復原樣');if(nativeControls)nativeControls.postMessage('restore');break;
 case 'check':page('問題解決了嗎？',btn('done','解決了','ok','solid')+btn('unknown','還沒，請家人幫忙','phone')+btn('help','看看其他問題'));break;
 case 'done':home();flash('太好了！已回到首頁');break;
 case 'more':case 'less':return window.change(id=='more'?1:-1);case 'test':tone();break;case 'read':say(app.querySelector('h2').textContent,true)
