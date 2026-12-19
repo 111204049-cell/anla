@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#063f40"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="按啦！"><link rel="apple-touch-icon" href="./icon180.png"><link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./icon192.png"><meta name="anla-version" content="10""><title>按啦！</title>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#063f40"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="按啦！"><link rel="apple-touch-icon" href="./icon180.png"><link rel="manifest" href="./app.webmanifest"><link rel="icon" href="./icon192.png"><meta name="anla-version" content="11""><title>按啦！</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#dae9e5;color:#111;font:bold 21px/1.45 "PingFang TC","Microsoft JhengHei",sans-serif}main{margin:auto;max-width:520px;background:#fbfaf6;min-height:100dvh;padding: max(14px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:var(--g,13px);font-size:var(--f,22px)}button,input,select{font:inherit;color:inherit;border:none;border-radius:20px;min-width:0}button{background:#e2efe9;display:flex;align-items:center;justify-content:center;gap:.36em;cursor:pointer;min-height:var(--h,64px);padding:10px;line-height:1.24;font-weight:800;overflow-wrap:anywhere}summary:active,select:active,input:active,button:active{transform:scale(.97);filter:brightness(.92)}button:focus-visible{outline:5px solid #335aff}svg{width:1.5em;height:1.5em;flex:none}header,.row{display:flex;align-items:center;justify-content:space-between;gap:var(--g)}header{color:#063f40;font-size:1.6em;font-weight:900}header span{display:flex;align-items:center;letter-spacing:-1px}header button{background:none;font-size:.55em;padding:4px;color:#222;min-height:54px}.deck{flex:1;display:grid;gap:var(--g);grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1.25fr 1.7fr repeat(3,1fr)}.deck>*{grid-column:span 2;font-size:clamp(24px,1.6em,44px)}.deck .pair{grid-column:span 1;flex-direction:column;font-size:clamp(20px,1.06em,30px);gap:.5em;padding-inline:3px}.pair svg{width:3.35em;height:3.35em}.phone{background:#d5f3d6}.phone svg{color:green}.deck .phone{font-size:1.87em}.line{background:#dcf6cd}.yt{background:#ffdfdf}.outline{background:white;color:#063f40;border:4px solid}.gold{background:#ffbf31}.blue{background:#c7eaff;color:#072c59}.deck .blue{font-size:1.32em}.solid{background:#075a53;color:white}.row>*{flex:1}h1,h2,p{margin:0}h1{font-size:1.47em;color:#073f40}h2{font-size:1.13em}small{font-size:.8em;color:#435556;font-weight:500}section{background:white;border:2px solid #d4e3dc;padding:15px;border-radius:20px;display:grid;gap:12px}input,select{display:block;width:100%;padding:10px;background:white;border:2px solid #789692;border-radius:12px}input[type=range]{accent-color:#076958;min-height:50px}input[type=checkbox]{display:inline;width:26px;height:26px;vertical-align:middle;accent-color:#075a53}.big{text-align:center;display:grid;justify-items:center;align-content:center;gap:20px;flex:1}.big svg{width:5em;height:5em;color:#076958}#note{position:fixed;bottom:5%;left:50%;transform:translateX(-50%);background:#003e39;color:white;border-radius:18px;padding:16px;width:max-content;max-width:90%;pointer-events:none}#note:empty{display:none}.back{align-self:flex-start;background:none;color:#075a53;padding:0}form{display:grid;gap:15px}a{color:#075a53}.listen{pointer-events:none}.listen svg{animation:pulse 1s infinite alternate}@keyframes pulse{to{transform:scale(1.1)}}@media(max-width:365px),(max-height:660px){main{padding:10px}header{font-size:1.35em}.deck .phone{font-size:1.5em}.deck .blue{font-size:1.1em}.deck button{padding:6px}.pair svg{height:2.6em}}
 #err:empty{display:none}.system summary{cursor:pointer;padding:16px 10px;background:#def1ea;color:#073f40;border-radius:14px}.system svg{vertical-align:middle;margin-right:7px}.system h3{margin:12px 0 4px;color:#075a53;font-size:1em}.system p{font-weight:500}.system details[open]{display:grid;gap:12px}.system details button{width:100%;margin:8px 0}.system details label{display:block;padding:10px 0}</style>
@@ -27,7 +27,7 @@ function applyStyle(){app.style.cssText='--f:'+c.size+'px;--g:'+c.gap+'px;--h:'+
 function page(title,html){if(rec){const old=rec;rec=null;old.onend=old.onerror=old.onresult=null;try{old.abort()}catch{try{old.stop()}catch{}}}window.speechSynthesis?.cancel();$('note').textContent='';applyStyle();app.innerHTML=(title?btn('home','‹ 回首頁','','back')+'<h1>'+title+'</h1>':'')+html;window.scrollTo(0,0);if(title)say(title)}
 function shortcut(id,cls=''){return btn(id,id=='line'?'傳 LINE':id=='yt'?'看 YouTube':esc(c.label),id=='custom'?c.symbol:id,cls+' '+id)}
 const callBtn=()=>btn('call','打給'+esc(c.name||'家人'),'phone','phone')
-function home(){page('','<header><span>'+icon('hand')+'按啦！</span>'+btn('settings','⚙ 家人設定<br><small>V10</small>')+'</header><div class="deck">'+callBtn()+c.slots.map(k=>shortcut(k,'pair')).join('')+btn('reset','恢復原樣','reset','outline')+btn('help','我要幫忙','help','gold')+btn('mic','說出想做的事','mic','blue')+'</div>')}
+function home(){page('','<header><span>'+icon('hand')+'按啦！</span>'+btn('settings','⚙ 家人設定<br><small>V11</small>')+'</header><div class="deck">'+callBtn()+c.slots.map(k=>shortcut(k,'pair')).join('')+btn('reset','恢復原樣','reset','outline')+btn('help','我要幫忙','help','gold')+btn('mic','說出想做的事','mic','blue')+'</div>')}
 function select(id,title,options,value){return '<label>'+title+'<select id="'+id+'">'+Object.entries(options).map(([k,v])=>'<option value="'+k+'" '+(k==value?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'}
 const nativeControls=window.webkit?.messageHandlers?.device;
 const iosActions={
@@ -60,27 +60,29 @@ return [
 ].map(([k,t,a,b])=>'<details><summary>'+icon(k)+t+'</summary><h3>iPhone</h3><p>'+a+'</p><h3>Android</h3><p>'+b+'</p></details>').join('')}
 function versionPanel(){
  if(nativeControls)return '';
- return '<section><h2>按啦！版本</h2><div>手機目前版本 V'+document.querySelector('meta[name="anla-version"]').content+'</div><div id="checkResult" role="status" style="margin:10px 0">尚未檢查線上版本</div>'+btn('refresh','↻ 檢查更新','','solid')+'<div id="updateAction"></div></section>'
+ return '<section><h2>按啦！版本</h2><div>手機目前版本 V'+document.querySelector('meta[name="anla-version"]').content+'</div><div id="checkResult" role="status" style="margin:10px 0">尚未檢查線上版本</div>'+btn('refresh','↻ 檢查更新','','solid')+'<div id="updateAction">'+btn('reloadApp','重新載入最新版')+'</div></section>'
 }
 function freshURL(){
- const url=new URL(location.href);
+ const url=new URL('./index.html',location.href);
  url.searchParams.set('refresh',Date.now());
  return url.href
 }
 async function checkUpdate(){
  const status=$('checkResult'),action=$('updateAction'),button=document.querySelector('[data-id="refresh"]');
  if(button.disabled)return;
- button.disabled=true;status.textContent='正在檢查…';action.innerHTML='';
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+ button.disabled=true;status.textContent='正在檢查…';action.innerHTML=btn('reloadApp','重新載入最新版');
+ let timer;
  try{
+ const controller=new AbortController();timer=setTimeout(()=>controller.abort(),20000);
  const response=await fetch(freshURL(),{cache:'no-store',signal:controller.signal});
  if(!response.ok)throw Error();
- const online=Number((await response.text()).match(/<meta name="anla-version" content="([0-9]+)">/)?.[1]);
+ const online=Number((await response.text()).match(/name=["']anla-version["']\\s+content=["']([0-9]+)["']/)?.[1]);
  const current=Number(document.querySelector('meta[name="anla-version"]').content);
- if(!online||online<current)throw Error();
+ if(!online)throw Error();
+ if(online<current){status.textContent='網站更新正在同步，請稍後再試。';return}
  status.textContent='線上版本 V'+online+' · '+(online===current?'已是最新版本':'有新版本可更新');
  action.innerHTML=btn('reloadApp',online===current?'重新整理':'更新至 V'+online);
- }catch{status.textContent='無法確認版本，請檢查網路後再試。'}
+ }catch{status.textContent='暫時無法確認線上版本。可以按下方「重新載入最新版」再試。'}
  finally{clearTimeout(timer);button.disabled=false}
 }
 function settings(){
