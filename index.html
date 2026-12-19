@@ -76,7 +76,7 @@ async function checkUpdate(){
  const controller=new AbortController();timer=setTimeout(()=>controller.abort(),20000);
  const response=await fetch(freshURL(),{cache:'no-store',signal:controller.signal});
  if(!response.ok)throw Error();
- const online=Number((await response.text()).match(/name=["']anla-version["']\\s+content=["']([0-9]+)["']/)?.[1]);
+ const online=Number((await response.text()).match(/name=["']anla-version["']\s+content=["']([0-9]+)["']/)?.[1]);
  const current=Number(document.querySelector('meta[name="anla-version"]').content);
  if(!online)throw Error();
  if(online<current){status.textContent='網站更新正在同步，請稍後再試。';return}
